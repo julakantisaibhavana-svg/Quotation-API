@@ -1,37 +1,35 @@
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
-from fastapi import FastAPI
-from app.database import engine, Base
 from app import models
+from app.database import Base, engine, get_db
 from app.routes import router
 
-# Create database tables
 Base.metadata.create_all(bind=engine)
 
-# Initialize FastAPI application
 app = FastAPI(
     title="Quotation API",
     description="API for creating quotations, managing versions, and accepting quotations.",
-    version="1.0.0"
+    version="1.0.0",
 )
 
-# Register quotation routes
 app.include_router(router)
 
 
-# Root endpoint
 @app.get("/")
-def home():
+def home(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
     return {
         "message": "Welcome to Quotation API",
         "status": "Running successfully",
-        "database": "Connected"
+        "database": "Connected",
     }
 
 
-# Health check endpoint
 @app.get("/health")
 def health_check():
     return {
         "status": "healthy",
-        "message": "Quotation API is working properly"
+        "message": "Quotation API is working properly",
     }
